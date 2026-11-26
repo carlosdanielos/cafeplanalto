@@ -1,0 +1,14 @@
+# Arquivos gerados pelo Containerlab
+clab-cafeplanalto/
+
+# Arquivos temporarios
+*.log
+*.tmp
+
+# Credenciais
+.env
+.env.local
+
+# Python
+__pycache__/
+.venv/
