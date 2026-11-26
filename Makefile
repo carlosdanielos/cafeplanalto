@@ -7,6 +7,7 @@ BRIDGES := sw-servicos sw-gerencia sw-filial
 
 build:
 >docker build -t cafeplanalto/rede:0.1 network/roteador
+>docker build -t cafeplanalto/dns:0.1 network/dns
 
 bridges:
 >@for br in $(BRIDGES); do \

@@ -1,0 +1,12 @@
+cafeplanalto.lab:53 {
+    bind 172.20.10.10
+    file /etc/coredns/db.cafeplanalto.lab
+    log
+    errors
+}
+
+.:53 {
+    bind 172.20.10.10
+    forward . /etc/resolv.conf
+    errors
+}

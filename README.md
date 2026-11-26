@@ -55,4 +55,18 @@ e nao as interfaces eth0 de gerencia fora de banda.
 ## Estado atual
 
 Infraestrutura inicial com dois roteadores, tres switches,
-roteamento estatico e tres hosts de teste.
+roteamento estatico e tres hosts de teste com CoreDNS já instalado.
+
+## DNS interno
+
+Servidor CoreDNS: 172.20.10.10
+Zona: cafeplanalto.lab
+Loja: loja.cafeplanalto.lab
+
+Teste a partir da filial:
+
+    docker exec clab-cafeplanalto-cliente-carga dig loja.cafeplanalto.lab
+
+Os registros DNS ficam em network/dns/db.cafeplanalto.lab.
+
+O servidor DNS atende pela rede de dados, na LAN Servicos.
