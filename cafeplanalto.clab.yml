@@ -52,6 +52,7 @@ topology:
         - ip route add 10.0.0.0/30 via 172.20.10.1
 
     web:
+      image: cafeplanalto/web:0.1
       dns:
         servers:
           - 172.20.10.10
@@ -60,6 +61,41 @@ topology:
       exec:
         - ip link set eth1 up
         - ip addr add 172.20.10.20/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.10.1
+        - ip route add 10.0.0.0/30 via 172.20.10.1
+
+    api:
+      image: cafeplanalto/api:0.1
+      env:
+        DB_HOST: "172.20.10.22"
+        DB_NAME: "cafeplanalto"
+        DB_USER: "loja_app"
+        DB_PASSWORD: "lab-app-only"
+      dns:
+        servers:
+          - 172.20.10.10
+        search:
+          - cafeplanalto.lab
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.10.21/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.10.1
+        - ip route add 10.0.0.0/30 via 172.20.10.1
+
+    db:
+      image: cafeplanalto/db:0.1
+      env:
+        POSTGRES_DB: "cafeplanalto"
+        POSTGRES_USER: "cafe_admin"
+        POSTGRES_PASSWORD: "lab-admin-only"
+      dns:
+        servers:
+          - 172.20.10.10
+        search:
+          - cafeplanalto.lab
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.10.22/24 dev eth1
         - ip route add 172.20.0.0/16 via 172.20.10.1
         - ip route add 10.0.0.0/30 via 172.20.10.1
 
@@ -95,6 +131,8 @@ topology:
     - endpoints: ["r-matriz:eth2", "sw-servicos:svc-rm"]
     - endpoints: ["web:eth1", "sw-servicos:svc-web"]
     - endpoints: ["dns:eth1", "sw-servicos:svc-dns"]
+    - endpoints: ["api:eth1", "sw-servicos:svc-api"]
+    - endpoints: ["db:eth1", "sw-servicos:svc-db"]
 
     # LAN Gerencia
     - endpoints: ["r-matriz:eth3", "sw-gerencia:ger-rm"]

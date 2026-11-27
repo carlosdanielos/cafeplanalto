@@ -4,6 +4,7 @@ RUN apk add --no-cache \
     iproute2 \
     iputils \
     traceroute \
-    bind-tools
+    bind-tools \
+    curl
 
 CMD ["sleep", "infinity"]

@@ -70,3 +70,43 @@ Teste a partir da filial:
 Os registros DNS ficam em network/dns/db.cafeplanalto.lab.
 
 O servidor DNS atende pela rede de dados, na LAN Servicos.
+
+## Aplicacao da loja
+
+A loja utiliza tres camadas:
+
+- Nginx: 172.20.10.20:80
+- FastAPI: 172.20.10.21:8000
+- PostgreSQL: 172.20.10.22:5432
+
+Endereco: http://loja.cafeplanalto.lab
+
+Endpoints implementados:
+
+- GET /produtos
+- POST /pedidos
+- GET /health
+- GET /nginx_status (Nginx)
+
+Teste da aplicacao a partir da filial:
+
+    docker exec clab-cafeplanalto-cliente-carga curl http://loja.cafeplanalto.lab/health
+
+Consulta do catalogo:
+
+    docker exec clab-cafeplanalto-cliente-carga curl http://loja.cafeplanalto.lab/produtos
+
+Consulta dos pedidos no banco:
+
+    docker exec clab-cafeplanalto-db psql -U cafe_admin -d cafeplanalto -c "SELECT * FROM pedidos;"
+
+A aplicacao utiliza um pool de conexoes com o banco.
+
+As credenciais presentes nesta versao sao ficticias,
+descartaveis e exclusivas do laboratorio isolado.
+
+Os dados de pedidos nao possuem persistencia permanente
+garantida apos a destruicao do laboratorio.
+
+As metricas, os logs estruturados, a injecao de falhas
+e o gerador de carga serao implementados na proxima etapa.

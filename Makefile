@@ -8,6 +8,9 @@ BRIDGES := sw-servicos sw-gerencia sw-filial
 build:
 >docker build -t cafeplanalto/rede:0.1 network/roteador
 >docker build -t cafeplanalto/dns:0.1 network/dns
+>docker build -t cafeplanalto/db:0.1 -f app/db/Dockerfile app
+>docker build -t cafeplanalto/api:0.1 -f app/api/Dockerfile app
+>docker build -t cafeplanalto/web:0.1 -f app/web/Dockerfile app
 
 bridges:
 >@for br in $(BRIDGES); do \

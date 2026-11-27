@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Café Planalto</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f6f1e9;
+            color: #392b22;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #392b22;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        #produtos {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .produto {
+            padding: 22px;
+            background: white;
+            border: 1px solid #ded5c9;
+            border-radius: 12px;
+        }
+
+        button {
+            background: #52633d;
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        input {
+            width: 65px;
+            padding: 8px;
+            margin-right: 8px;
+        }
+
+        #mensagem {
+            padding: 15px;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Café Planalto</h1>
+        <p>Cafés especiais de Vitória da Conquista</p>
+    </header>
+
+    <main>
+        <h2>Nosso catálogo</h2>
+
+        <div id="mensagem" role="status">
+            Carregando produtos...
+        </div>
+
+        <div id="produtos"></div>
+    </main>
+
+    <footer>
+        Café Planalto | Projeto acadêmico - IFBA
+    </footer>
+
+    <script>
+        const mensagem = document.getElementById("mensagem");
+        const catalogo = document.getElementById("produtos");
+
+        const moeda = new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+        async function comprar(produto, quantidade, botao) {
+            botao.disabled = true;
+
+            try {
+                const resposta = await fetch("/pedidos", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        produto_id: produto.id,
+                        quantidade: quantidade
+                    })
+                });
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        "Falha no pedido: HTTP " + resposta.status
+                    );
+                }
+
+                const pedido = await resposta.json();
+
+                mensagem.textContent =
+                    "Pedido #" + pedido.id +
+                    " realizado com sucesso! Total: " +
+                    moeda.format(pedido.valor_total);
+
+            } catch (erro) {
+                mensagem.textContent = erro.message;
+            } finally {
+                botao.disabled = false;
+            }
+        }
+
+        async function carregarProdutos() {
+            try {
+                const resposta = await fetch("/produtos");
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        "Catálogo indisponível: HTTP " +
+                        resposta.status
+                    );
+                }
+
+                const produtos = await resposta.json();
+
+                catalogo.replaceChildren();
+
+                for (const produto of produtos) {
+                    const card = document.createElement("article");
+                    card.className = "produto";
+
+                    const nome = document.createElement("h3");
+                    nome.textContent = produto.nome;
+
+                    const descricao = document.createElement("p");
+                    descricao.textContent = produto.descricao;
+
+                    const preco = document.createElement("h3");
+                    preco.textContent = moeda.format(produto.preco);
+
+                    const quantidade = document.createElement("input");
+                    quantidade.type = "number";
+                    quantidade.min = "1";
+                    quantidade.max = "100";
+                    quantidade.value = "1";
+                    quantidade.setAttribute(
+                        "aria-label", "Quantidade"
+                    );
+
+                    const botao = document.createElement("button");
+                    botao.textContent = "Comprar";
+
+                    botao.addEventListener("click", () => {
+                        if (quantidade.reportValidity()) {
+                            comprar(
+                                produto,
+                                Number(quantidade.value),
+                                botao
+                            );
+                        }
+                    });
+
+                    card.append(
+                        nome, descricao, preco, quantidade, botao
+                    );
+
+                    catalogo.appendChild(card);
+                }
+
+                mensagem.textContent =
+                    "Escolha seu café e faça seu pedido.";
+
+            } catch (erro) {
+                mensagem.textContent = erro.message;
+            }
+        }
+
+        carregarProdutos();
+    </script>
+</body>
+</html>
