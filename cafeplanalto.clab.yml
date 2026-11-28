@@ -112,6 +112,7 @@ topology:
         - ip route add 10.0.0.0/30 via 172.20.99.1
 
     cliente-carga:
+      image: cafeplanalto/carga:0.1
       dns:
         servers:
           - 172.20.10.10

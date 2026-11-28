@@ -6,9 +6,14 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
-
+from observabilidade import (
+    instalar_observabilidade,
+    PEDIDOS_CRIADOS,
+    PEDIDOS_VALOR,
+    DB_POOL_EM_USO,
+)
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -47,22 +52,27 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+instalar_observabilidade(app)
 
 class PedidoEntrada(BaseModel):
     produto_id: int = Field(gt=0)
     quantidade: int = Field(ge=1, le=100)
 
-
 @contextmanager
-def conexao_db():
+def conexao_db(request: Request):
+    ocupada = False
+
     try:
         with pool.connection() as conn:
+            DB_POOL_EM_USO.inc()
+            ocupada = True
+
             yield conn
 
     except (psycopg.Error, PoolTimeout) as exc:
-        logger.warning(
-            "Falha de acesso ao banco: %s",
-            type(exc).__name__,
+        request.state.erro = (
+            "banco_indisponivel:"
+            + type(exc).__name__
         )
 
         raise HTTPException(
@@ -70,10 +80,14 @@ def conexao_db():
             detail="Banco de dados indisponivel",
         ) from exc
 
+    finally:
+        if ocupada:
+            DB_POOL_EM_USO.dec()
+
 
 @app.get("/produtos")
-def listar_produtos():
-    with conexao_db() as conn:
+def listar_produtos(request: Request):
+    with conexao_db(request) as conn:
         produtos = conn.execute(
             """
             SELECT id, nome, descricao, preco
@@ -86,8 +100,11 @@ def listar_produtos():
 
 
 @app.post("/pedidos", status_code=201)
-def criar_pedido(pedido: PedidoEntrada):
-    with conexao_db() as conn:
+def criar_pedido(
+    pedido: PedidoEntrada,
+    request: Request,
+):
+    with conexao_db(request) as conn:
         resultado = conn.execute(
             """
             INSERT INTO pedidos (
@@ -114,12 +131,19 @@ def criar_pedido(pedido: PedidoEntrada):
                 detail="Produto nao encontrado",
             )
 
+    # Contabiliza somente apos confirmar a transacao
+    PEDIDOS_CRIADOS.inc()
+
+    PEDIDOS_VALOR.inc(
+        float(resultado["valor_total"])
+    )
+
     return resultado
 
 
 @app.get("/health")
-def health():
-    with conexao_db() as conn:
+def health(request: Request):
+    with conexao_db(request) as conn:
         conn.execute("SELECT 1").fetchone()
 
     return {

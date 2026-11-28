@@ -11,6 +11,7 @@ build:
 >docker build -t cafeplanalto/db:0.1 -f app/db/Dockerfile app
 >docker build -t cafeplanalto/api:0.1 -f app/api/Dockerfile app
 >docker build -t cafeplanalto/web:0.1 -f app/web/Dockerfile app
+>docker build -t cafeplanalto/carga:0.1 -f app/carga/Dockerfile app
 
 bridges:
 >@for br in $(BRIDGES); do \
@@ -42,3 +43,14 @@ wan-up:
 >docker exec clab-cafeplanalto-r-filial ip route replace 172.20.10.0/24 via 10.0.0.1 dev eth1
 >docker exec clab-cafeplanalto-r-filial ip route replace 172.20.99.0/24 via 10.0.0.1 dev eth1
 >docker exec clab-cafeplanalto-r-matriz ip route replace 172.20.20.0/24 via 10.0.0.2 dev eth1
+
+.PHONY: caos-latencia caos-erros caos-reset
+
+caos-latencia:
+>docker exec clab-cafeplanalto-grafana curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":800,"taxa_erro":0}'
+
+caos-erros:
+>docker exec clab-cafeplanalto-grafana curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":0,"taxa_erro":0.2}'
+
+caos-reset:
+>docker exec clab-cafeplanalto-grafana curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":0,"taxa_erro":0}'

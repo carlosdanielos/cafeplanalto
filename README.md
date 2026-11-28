@@ -110,3 +110,46 @@ garantida apos a destruicao do laboratorio.
 
 As metricas, os logs estruturados, a injecao de falhas
 e o gerador de carga serao implementados na proxima etapa.
+
+## Instrumentacao e observabilidade
+
+A API expoe metricas no endpoint:
+
+    http://172.20.10.21:8000/metrics
+
+Metricas obrigatorias:
+
+- http_requests_total
+- http_request_duration_seconds
+- pedidos_criados_total
+- pedidos_valor_reais_total
+- db_pool_conexoes_em_uso
+
+Os logs das requisicoes sao registrados em JSON
+na saida padrao da API.
+
+## Injecao de falhas
+
+Simular latencia de 800 ms:
+
+    make caos-latencia
+
+Simular taxa de erros HTTP 500 de 20%:
+
+    make caos-erros
+
+Desativar as falhas artificiais:
+
+    make caos-reset
+
+## Gerador de carga
+
+O cliente-carga utiliza k6 na LAN Filial.
+
+- Taxa programada: 10 requisicoes por segundo
+- 80% de consultas ao catalogo
+- 20% de criacao de pedidos
+- Execucao continua em ciclos de 10 minutos
+- Acesso pelo dominio loja.cafeplanalto.lab
+
+O gerador inicia automaticamente com make up.
