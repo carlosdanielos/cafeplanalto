@@ -1,0 +1,7 @@
+
+.git
+state/
+clab-cafeplanalto/
+.env
+.env.local
+**/__pycache__/

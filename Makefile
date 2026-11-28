@@ -12,6 +12,9 @@ build:
 >docker build -t cafeplanalto/api:0.1 -f app/api/Dockerfile app
 >docker build -t cafeplanalto/web:0.1 -f app/web/Dockerfile app
 >docker build -t cafeplanalto/carga:0.1 -f app/carga/Dockerfile app
+>docker build -t cafeplanalto/zabbix-db:0.1 -f monitoring/zabbix/db/Dockerfile .
+>docker build -t cafeplanalto/zabbix-server:0.1 -f monitoring/zabbix/server/Dockerfile .
+>docker build -t cafeplanalto/zabbix-web:0.1 -f monitoring/zabbix/web/Dockerfile .
 
 bridges:
 >@for br in $(BRIDGES); do \
@@ -20,6 +23,7 @@ bridges:
 >done
 
 up: build bridges
+>mkdir -p state/zabbix-db
 >sudo containerlab deploy -t $(TOPOLOGY)
 
 down:

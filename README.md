@@ -153,3 +153,41 @@ O cliente-carga utiliza k6 na LAN Filial.
 - Acesso pelo dominio loja.cafeplanalto.lab
 
 O gerador inicia automaticamente com make up.
+
+## Zabbix
+
+Plataforma de monitoramento de rede e infraestrutura.
+
+Versao: Zabbix 8.0 LTS.
+
+Componentes:
+
+- zabbix-server: 172.20.99.10:10051
+- zabbix-web: 172.20.99.11:8080
+- zabbix-db: 172.20.99.12:5432
+
+O banco do Zabbix e independente do banco da loja.
+
+Os dados persistentes ficam em state/zabbix-db,
+diretorio excluido do versionamento.
+
+A plataforma sobe automaticamente com make up.
+
+### Acesso pelo Windows
+
+Executar no PowerShell:
+
+    ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8081:127.0.0.1:8081 -p 2222 aluno@127.0.0.1
+
+Abrir no navegador:
+
+    http://127.0.0.1:8081
+
+O tunel SSH e utilizado exclusivamente para administracao.
+
+A coleta de monitoramento utiliza a rede de dados,
+sem depender da rede fora de banda.
+
+A configuracao dos hosts, agentes, SNMP, triggers,
+mapas, dashboards e notificacoes sera versionada
+na etapa seguinte.

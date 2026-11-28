@@ -99,6 +99,74 @@ topology:
         - ip route add 172.20.0.0/16 via 172.20.10.1
         - ip route add 10.0.0.0/30 via 172.20.10.1
 
+    zabbix-db:
+      image: cafeplanalto/zabbix-db:0.1
+      env:
+        POSTGRES_DB: "zabbix"
+        POSTGRES_USER: "zabbix"
+        POSTGRES_PASSWORD: "lab-zabbix-db-only"
+      binds:
+        - ./state/zabbix-db:/var/lib/postgresql/data
+      dns:
+        servers:
+          - 172.20.10.10
+        search:
+          - cafeplanalto.lab
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.12/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    zabbix-server:
+      image: cafeplanalto/zabbix-server:0.1
+      env:
+        DB_SERVER_HOST: "172.20.99.12"
+        POSTGRES_DB: "zabbix"
+        POSTGRES_USER: "zabbix"
+        POSTGRES_PASSWORD: "lab-zabbix-db-only"
+        ZBX_LISTENIP: "172.20.99.10"
+        ZBX_SOURCEIP: "172.20.99.10"
+        ZBX_FRONTENDALLOWEDIP: "172.20.99.11"
+        ZBX_CACHESIZE: "64M"
+        ZBX_HISTORYCACHESIZE: "32M"
+        ZBX_HISTORYINDEXCACHESIZE: "16M"
+        ZBX_TRENDCACHESIZE: "16M"
+      dns:
+        servers:
+          - 172.20.10.10
+        search:
+          - cafeplanalto.lab
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.10/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    zabbix-web:
+      image: cafeplanalto/zabbix-web:0.1
+      env:
+        DB_SERVER_HOST: "172.20.99.12"
+        POSTGRES_DB: "zabbix"
+        POSTGRES_USER: "zabbix"
+        POSTGRES_PASSWORD: "lab-zabbix-db-only"
+        ZBX_SERVER_HOST: "172.20.99.10"
+        ZBX_SERVER_PORT: "10051"
+        ZBX_SERVER_NAME: "Cafe Planalto"
+        PHP_TZ: "America/Bahia"
+      ports:
+        - "127.0.0.1:8081:8080"
+      dns:
+        servers:
+          - 172.20.10.10
+        search:
+          - cafeplanalto.lab
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.11/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
     grafana:
       dns:
         servers:
@@ -138,6 +206,9 @@ topology:
     # LAN Gerencia
     - endpoints: ["r-matriz:eth3", "sw-gerencia:ger-rm"]
     - endpoints: ["grafana:eth1", "sw-gerencia:ger-graf"]
+    - endpoints: ["zabbix-server:eth1", "sw-gerencia:ger-zsrv"]
+    - endpoints: ["zabbix-web:eth1", "sw-gerencia:ger-zweb"]
+    - endpoints: ["zabbix-db:eth1", "sw-gerencia:ger-zdb"]
 
     # LAN Filial
     - endpoints: ["r-filial:eth2", "sw-filial:fil-rf"]

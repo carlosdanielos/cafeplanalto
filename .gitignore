@@ -12,3 +12,6 @@ clab-cafeplanalto/
 # Python
 __pycache__/
 .venv/
+
+# Dados persistentes dos servicos de monitoramento
+state/

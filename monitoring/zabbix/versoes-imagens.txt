@@ -1,0 +1,3 @@
+["zabbix/zabbix-server-pgsql:alpine-8.0-latest"] ["zabbix/zabbix-server-pgsql@sha256:d6037b3e2757f70ec49a441eb4eb6caaaad1a8890682de8586cd21f13366da0b"]
+["zabbix/zabbix-web-nginx-pgsql:alpine-8.0-latest"] ["zabbix/zabbix-web-nginx-pgsql@sha256:af85d62be6b1e9ac2d373ec0d55ec01be4604913576ab13ce34a219140e5af1b"]
+["postgres:16-alpine"] ["postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d"]
