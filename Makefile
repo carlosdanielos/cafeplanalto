@@ -15,6 +15,11 @@ build:
 >docker build -t cafeplanalto/zabbix-db:0.1 -f monitoring/zabbix/db/Dockerfile .
 >docker build -t cafeplanalto/zabbix-server:0.1 -f monitoring/zabbix/server/Dockerfile .
 >docker build -t cafeplanalto/zabbix-web:0.1 -f monitoring/zabbix/web/Dockerfile .
+>docker build -t cafeplanalto/roteador:0.2 monitoring/zabbix/snmp
+>docker build --build-arg BASE=cafeplanalto/dns:0.1 -t cafeplanalto/dns:0.2 monitoring/zabbix/agents
+>docker build --build-arg BASE=cafeplanalto/web:0.1 -t cafeplanalto/web:0.2 monitoring/zabbix/agents
+>docker build --build-arg BASE=cafeplanalto/api:0.1 -t cafeplanalto/api:0.2 monitoring/zabbix/agents
+>docker build --build-arg BASE=cafeplanalto/db:0.1 --build-arg WITH_PG=1 -t cafeplanalto/db:0.2 monitoring/zabbix/agents
 
 bridges:
 >@for br in $(BRIDGES); do \
@@ -58,3 +63,8 @@ caos-erros:
 
 caos-reset:
 >docker exec clab-cafeplanalto-grafana curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":0,"taxa_erro":0}'
+
+.PHONY: zabbix-provisionar
+
+zabbix-provisionar:
+>python3 monitoring/zabbix/provisionamento/hosts.py

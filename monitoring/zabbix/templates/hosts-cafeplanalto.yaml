@@ -1,0 +1,127 @@
+zabbix_export:
+  version: '8.0'
+  host_groups:
+    - uuid: 61b725d8ae7141338b015d395e44f7e1
+      name: 'Cafe Planalto'
+  hosts:
+    - host: api
+      name: api
+      templates:
+        - name: 'Linux by Zabbix agent'
+      groups:
+        - name: 'Cafe Planalto'
+      interfaces:
+        - ip: 172.20.10.21
+          interface_ref: if1
+    - host: cliente-carga
+      name: cliente-carga
+      templates:
+        - name: 'ICMP Ping'
+      groups:
+        - name: 'Cafe Planalto'
+      interfaces:
+        - ip: 172.20.20.20
+          interface_ref: if1
+    - host: db
+      name: db
+      templates:
+        - name: 'Linux by Zabbix agent'
+        - name: 'PostgreSQL by Zabbix agent 2'
+      groups:
+        - name: 'Cafe Planalto'
+      interfaces:
+        - ip: 172.20.10.22
+          interface_ref: if1
+      macros:
+        - macro: '{$PG.CONNSTRING.AGENT2}'
+          value: 'tcp://172.20.10.22:5432'
+        - macro: '{$PG.DATABASE}'
+          value: cafeplanalto
+        - macro: '{$PG.PASSWORD}'
+          value: lab-pg-monitor-only
+        - macro: '{$PG.USER}'
+          value: zbx_monitor
+    - host: dns
+      name: dns
+      templates:
+        - name: 'Linux by Zabbix agent'
+      groups:
+        - name: 'Cafe Planalto'
+      interfaces:
+        - ip: 172.20.10.10
+          interface_ref: if1
+    - host: filial-gateway
+      name: filial-gateway
+      templates:
+        - name: 'ICMP Ping'
+      groups:
+        - name: 'Cafe Planalto'
+      interfaces:
+        - ip: 172.20.20.1
+          interface_ref: if1
+    - host: r-filial
+      name: r-filial
+      templates:
+        - name: 'Network Generic Device by SNMP'
+      groups:
+        - name: 'Cafe Planalto'
+      interfaces:
+        - type: SNMP
+          ip: 10.0.0.2
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$NET.IF.IFADMINSTATUS.NOT_MATCHES}'
+          value: ^$
+        - macro: '{$NET.IF.IFNAME.MATCHES}'
+          value: '^eth[123]$'
+        - macro: '{$SNMP_COMMUNITY}'
+          value: cafeplanalto-ro
+    - host: r-matriz
+      name: r-matriz
+      templates:
+        - name: 'Network Generic Device by SNMP'
+      groups:
+        - name: 'Cafe Planalto'
+      interfaces:
+        - type: SNMP
+          ip: 172.20.99.1
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$NET.IF.IFADMINSTATUS.NOT_MATCHES}'
+          value: ^$
+        - macro: '{$NET.IF.IFNAME.MATCHES}'
+          value: '^eth[123]$'
+        - macro: '{$SNMP_COMMUNITY}'
+          value: cafeplanalto-ro
+    - host: wan-matriz
+      name: wan-matriz
+      templates:
+        - name: 'ICMP Ping'
+      groups:
+        - name: 'Cafe Planalto'
+      interfaces:
+        - ip: 10.0.0.1
+          interface_ref: if1
+    - host: web
+      name: web
+      templates:
+        - name: 'Linux by Zabbix agent'
+        - name: 'Nginx by Zabbix agent'
+      groups:
+        - name: 'Cafe Planalto'
+      interfaces:
+        - ip: 172.20.10.20
+          interface_ref: if1
+      macros:
+        - macro: '{$NGINX.STUB_STATUS.HOST}'
+          value: 172.20.10.20
+        - macro: '{$NGINX.STUB_STATUS.PATH}'
+          value: nginx_status
+        - macro: '{$NGINX.STUB_STATUS.PORT}'
+          value: '80'

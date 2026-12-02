@@ -191,3 +191,37 @@ sem depender da rede fora de banda.
 A configuracao dos hosts, agentes, SNMP, triggers,
 mapas, dashboards e notificacoes sera versionada
 na etapa seguinte.
+
+## Monitoramento Zabbix
+
+O Zabbix Agent 2 monitora os servidores:
+
+- dns
+- web
+- api
+- db
+
+A coleta passiva utiliza TCP 10050 na rede de dados.
+
+Os roteadores r-matriz e r-filial utilizam SNMP v2c,
+com coleta restrita ao Zabbix Server.
+
+As interfaces de dados sao descobertas automaticamente
+por LLD, com coleta de trafego, erros e estado operacional.
+
+O monitoramento ICMP verifica os roteadores, a WAN
+e os equipamentos implantados na filial.
+
+Provisionar os hosts e exportar as configuracoes:
+
+    make zabbix-provisionar
+
+Os arquivos exportados ficam em:
+
+    monitoring/zabbix/templates/
+
+A senha administrativa e solicitada interativamente
+e nao fica armazenada no script.
+
+As credenciais SNMP e PostgreSQL deste laboratorio
+sao ficticias e nao devem ser reutilizadas.

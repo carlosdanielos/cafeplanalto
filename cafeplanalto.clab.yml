@@ -11,6 +11,7 @@ topology:
 
   nodes:
     r-matriz:
+      image: cafeplanalto/roteador:0.2
       exec:
         - sysctl -w net.ipv4.ip_forward=1
         - ip link set eth1 up
@@ -21,8 +22,10 @@ topology:
         - ip addr add 172.20.99.1/24 dev eth3
         - ip route add 172.20.20.0/24 via 10.0.0.2
         - ip route add unreachable 172.20.0.0/16
+        - snmpd -C -c /etc/snmp/r-matriz.conf -Lf /tmp/snmpd.log
 
     r-filial:
+      image: cafeplanalto/roteador:0.2
       exec:
         - sysctl -w net.ipv4.ip_forward=1
         - ip link set eth1 up
@@ -32,6 +35,7 @@ topology:
         - ip route add 172.20.10.0/24 via 10.0.0.1
         - ip route add 172.20.99.0/24 via 10.0.0.1
         - ip route add unreachable 172.20.0.0/16
+        - snmpd -C -c /etc/snmp/r-filial.conf -Lf /tmp/snmpd.log
 
     sw-servicos:
       kind: bridge
@@ -44,15 +48,16 @@ topology:
 
     dns:
       kind: linux
-      image: cafeplanalto/dns:0.1
+      image: cafeplanalto/dns:0.2
       exec:
         - ip link set eth1 up
         - ip addr add 172.20.10.10/24 dev eth1
         - ip route add 172.20.0.0/16 via 172.20.10.1
         - ip route add 10.0.0.0/30 via 172.20.10.1
+        - /usr/local/bin/start-agent dns 172.20.10.10
 
     web:
-      image: cafeplanalto/web:0.1
+      image: cafeplanalto/web:0.2
       dns:
         servers:
           - 172.20.10.10
@@ -63,9 +68,10 @@ topology:
         - ip addr add 172.20.10.20/24 dev eth1
         - ip route add 172.20.0.0/16 via 172.20.10.1
         - ip route add 10.0.0.0/30 via 172.20.10.1
+        - /usr/local/bin/start-agent web 172.20.10.20
 
     api:
-      image: cafeplanalto/api:0.1
+      image: cafeplanalto/api:0.2
       env:
         DB_HOST: "172.20.10.22"
         DB_NAME: "cafeplanalto"
@@ -81,9 +87,10 @@ topology:
         - ip addr add 172.20.10.21/24 dev eth1
         - ip route add 172.20.0.0/16 via 172.20.10.1
         - ip route add 10.0.0.0/30 via 172.20.10.1
+        - /usr/local/bin/start-agent api 172.20.10.21
 
     db:
-      image: cafeplanalto/db:0.1
+      image: cafeplanalto/db:0.2
       env:
         POSTGRES_DB: "cafeplanalto"
         POSTGRES_USER: "cafe_admin"
@@ -98,6 +105,7 @@ topology:
         - ip addr add 172.20.10.22/24 dev eth1
         - ip route add 172.20.0.0/16 via 172.20.10.1
         - ip route add 10.0.0.0/30 via 172.20.10.1
+        - /usr/local/bin/start-agent db 172.20.10.22
 
     zabbix-db:
       image: cafeplanalto/zabbix-db:0.1
