@@ -68,3 +68,8 @@ caos-reset:
 
 zabbix-provisionar:
 >python3 monitoring/zabbix/provisionamento/hosts.py
+
+.PHONY: zabbix-alertas
+
+zabbix-alertas:
+>python3 monitoring/zabbix/provisionamento/alertas.py

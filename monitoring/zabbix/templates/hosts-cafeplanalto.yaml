@@ -13,6 +13,39 @@ zabbix_export:
       interfaces:
         - ip: 172.20.10.21
           interface_ref: if1
+      items:
+        - name: 'CP api - disponibilidade ICMP'
+          type: SIMPLE
+          key: 'icmpping[172.20.10.21,3,200,56,1000]'
+          delay: 15s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/api/icmpping[172.20.10.21,3,200,56,1000],#2)=2 and max(/api/icmpping[172.20.10.21,3,200,56,1000],#2)=0'
+              name: 'CP: Host api indisponivel'
+              priority: HIGH
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
+        - name: 'CP FastAPI - disponibilidade TCP'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,172.20.10.21,8000]'
+          delay: 15s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/api/net.tcp.service[tcp,172.20.10.21,8000],#2)=2 and max(/api/net.tcp.service[tcp,172.20.10.21,8000],#2)=0'
+              name: 'CP: FastAPI indisponivel'
+              priority: HIGH
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
     - host: cliente-carga
       name: cliente-carga
       templates:
@@ -22,6 +55,28 @@ zabbix_export:
       interfaces:
         - ip: 172.20.20.20
           interface_ref: if1
+      items:
+        - name: 'CP cliente-carga - disponibilidade'
+          type: SIMPLE
+          key: 'icmpping[172.20.20.20,3,200,56,1000]'
+          delay: 30s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/cliente-carga/icmpping[172.20.20.20,3,200,56,1000],#3)=3 and max(/cliente-carga/icmpping[172.20.20.20,3,200,56,1000],#3)=0'
+              name: 'CP: cliente-carga indisponivel'
+              priority: HIGH
+              dependencies:
+                - name: 'CP: LAN Filial inacessivel'
+                  expression: 'count(/filial-gateway/icmpping[172.20.20.1,3,200,56,1000],#3)=3 and max(/filial-gateway/icmpping[172.20.20.1,3,200,56,1000],#3)=0'
+                - name: 'CP: WAN ou r-filial indisponivel'
+                  expression: '(count(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=2 and max(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=0) or last(/r-matriz/cp.wan.oper)<>1'
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
     - host: db
       name: db
       templates:
@@ -32,6 +87,39 @@ zabbix_export:
       interfaces:
         - ip: 172.20.10.22
           interface_ref: if1
+      items:
+        - name: 'CP db - disponibilidade ICMP'
+          type: SIMPLE
+          key: 'icmpping[172.20.10.22,3,200,56,1000]'
+          delay: 15s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/db/icmpping[172.20.10.22,3,200,56,1000],#2)=2 and max(/db/icmpping[172.20.10.22,3,200,56,1000],#2)=0'
+              name: 'CP: Host db indisponivel'
+              priority: HIGH
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
+        - name: 'CP PostgreSQL - disponibilidade TCP'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,172.20.10.22,5432]'
+          delay: 15s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/db/net.tcp.service[tcp,172.20.10.22,5432],#2)=2 and max(/db/net.tcp.service[tcp,172.20.10.22,5432],#2)=0'
+              name: 'CP: PostgreSQL indisponivel'
+              priority: HIGH
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
       macros:
         - macro: '{$PG.CONNSTRING.AGENT2}'
           value: 'tcp://172.20.10.22:5432'
@@ -50,6 +138,23 @@ zabbix_export:
       interfaces:
         - ip: 172.20.10.10
           interface_ref: if1
+      items:
+        - name: 'CP dns - disponibilidade ICMP'
+          type: SIMPLE
+          key: 'icmpping[172.20.10.10,3,200,56,1000]'
+          delay: 15s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/dns/icmpping[172.20.10.10,3,200,56,1000],#2)=2 and max(/dns/icmpping[172.20.10.10,3,200,56,1000],#2)=0'
+              name: 'CP: Host dns indisponivel'
+              priority: HIGH
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
     - host: filial-gateway
       name: filial-gateway
       templates:
@@ -59,6 +164,26 @@ zabbix_export:
       interfaces:
         - ip: 172.20.20.1
           interface_ref: if1
+      items:
+        - name: 'CP LAN Filial - disponibilidade'
+          type: SIMPLE
+          key: 'icmpping[172.20.20.1,3,200,56,1000]'
+          delay: 20s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/filial-gateway/icmpping[172.20.20.1,3,200,56,1000],#3)=3 and max(/filial-gateway/icmpping[172.20.20.1,3,200,56,1000],#3)=0'
+              name: 'CP: LAN Filial inacessivel'
+              priority: HIGH
+              dependencies:
+                - name: 'CP: WAN ou r-filial indisponivel'
+                  expression: '(count(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=2 and max(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=0) or last(/r-matriz/cp.wan.oper)<>1'
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
     - host: r-filial
       name: r-filial
       templates:
@@ -72,7 +197,41 @@ zabbix_export:
           details:
             community: '{$SNMP_COMMUNITY}'
           interface_ref: if1
+      items:
+        - name: 'CP WAN - perda ICMP'
+          type: SIMPLE
+          key: 'icmppingloss[10.0.0.2,10,200,56,1000]'
+          delay: 10s
+          history: 7d
+          value_type: FLOAT
+          trends: 30d
+          units: '%'
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+        - name: 'CP WAN - latencia ICMP'
+          type: SIMPLE
+          key: 'icmppingsec[10.0.0.2,5,200,56,1000]'
+          delay: 10s
+          history: 7d
+          value_type: FLOAT
+          trends: 30d
+          units: s
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+        - name: 'CP WAN - disponibilidade ICMP'
+          type: SIMPLE
+          key: 'icmpping[10.0.0.2,3,200,56,1000]'
+          delay: 10s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
       macros:
+        - macro: '{$IFCONTROL:"eth1"}'
+          value: '0'
         - macro: '{$NET.IF.IFADMINSTATUS.NOT_MATCHES}'
           value: ^$
         - macro: '{$NET.IF.IFNAME.MATCHES}'
@@ -92,7 +251,21 @@ zabbix_export:
           details:
             community: '{$SNMP_COMMUNITY}'
           interface_ref: if1
+      items:
+        - name: 'CP WAN eth1 - estado operacional'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.2.2.1.8["index","1.3.6.1.2.1.31.1.1.1.1","eth1"]'
+          key: cp.wan.oper
+          delay: 10s
+          history: 7d
+          trends: 30d
+          interface_ref: if1
+          tags:
+            - tag: projeto
+              value: cafeplanalto
       macros:
+        - macro: '{$IFCONTROL:"eth1"}'
+          value: '0'
         - macro: '{$NET.IF.IFADMINSTATUS.NOT_MATCHES}'
           value: ^$
         - macro: '{$NET.IF.IFNAME.MATCHES}'
@@ -118,6 +291,79 @@ zabbix_export:
       interfaces:
         - ip: 172.20.10.20
           interface_ref: if1
+      items:
+        - name: 'CP web - disponibilidade ICMP'
+          type: SIMPLE
+          key: 'icmpping[172.20.10.20,3,200,56,1000]'
+          delay: 15s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/web/icmpping[172.20.10.20,3,200,56,1000],#2)=2 and max(/web/icmpping[172.20.10.20,3,200,56,1000],#2)=0'
+              name: 'CP: Host web indisponivel'
+              priority: HIGH
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
+        - name: 'CP DNS - resolucao da loja'
+          key: 'net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1]'
+          delay: 15s
+          history: 7d
+          trends: 30d
+          interface_ref: if1
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/web/net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1],#2)=2 and max(/web/net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1],#2)=0'
+              name: 'CP: DNS interno indisponivel'
+              priority: HIGH
+              dependencies:
+                - name: 'CP: Host web indisponivel'
+                  expression: 'count(/web/icmpping[172.20.10.20,3,200,56,1000],#2)=2 and max(/web/icmpping[172.20.10.20,3,200,56,1000],#2)=0'
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
+        - name: 'CP Nginx - disponibilidade TCP'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,172.20.10.20,80]'
+          delay: 15s
+          history: 7d
+          trends: 30d
+          tags:
+            - tag: projeto
+              value: cafeplanalto
+          triggers:
+            - expression: 'count(/web/net.tcp.service[tcp,172.20.10.20,80],#2)=2 and max(/web/net.tcp.service[tcp,172.20.10.20,80],#2)=0'
+              name: 'CP: Nginx indisponivel'
+              priority: HIGH
+              tags:
+                - tag: projeto
+                  value: cafeplanalto
+      httptests:
+        - name: 'CP Loja'
+          delay: 20s
+          steps:
+            - name: Catalogo
+              url: 'http://loja.cafeplanalto.lab/produtos'
+              posts: ''
+              follow_redirects: 'NO'
+              timeout: 5s
+              required: '"nome"\s*:'
+              status_codes: '200'
+            - name: Pedido
+              url: 'http://loja.cafeplanalto.lab/pedidos'
+              posts: '{"produto_id": 1, "quantidade": 1}'
+              headers:
+                - name: Content-Type
+                  value: application/json
+              follow_redirects: 'NO'
+              timeout: 5s
+              required: '"valor_total"\s*:'
+              status_codes: '201'
       macros:
         - macro: '{$NGINX.STUB_STATUS.HOST}'
           value: 172.20.10.20
@@ -125,3 +371,79 @@ zabbix_export:
           value: nginx_status
         - macro: '{$NGINX.STUB_STATUS.PORT}'
           value: '80'
+  triggers:
+    - expression: 'avg(/api/system.cpu.util[,idle],2m)<20 and count(/api/system.cpu.util[,idle],2m)>=2'
+      name: 'CP: CPU alta em api'
+      priority: WARNING
+      dependencies:
+        - name: 'CP: Host api indisponivel'
+          expression: 'count(/api/icmpping[172.20.10.21,3,200,56,1000],#2)=2 and max(/api/icmpping[172.20.10.21,3,200,56,1000],#2)=0'
+      tags:
+        - tag: projeto
+          value: cafeplanalto
+    - expression: 'avg(/db/system.cpu.util[,idle],2m)<20 and count(/db/system.cpu.util[,idle],2m)>=2'
+      name: 'CP: CPU alta em db'
+      priority: WARNING
+      dependencies:
+        - name: 'CP: Host db indisponivel'
+          expression: 'count(/db/icmpping[172.20.10.22,3,200,56,1000],#2)=2 and max(/db/icmpping[172.20.10.22,3,200,56,1000],#2)=0'
+      tags:
+        - tag: projeto
+          value: cafeplanalto
+    - expression: 'avg(/dns/system.cpu.util[,idle],2m)<20 and count(/dns/system.cpu.util[,idle],2m)>=2'
+      name: 'CP: CPU alta em dns'
+      priority: WARNING
+      dependencies:
+        - name: 'CP: Host dns indisponivel'
+          expression: 'count(/dns/icmpping[172.20.10.10,3,200,56,1000],#2)=2 and max(/dns/icmpping[172.20.10.10,3,200,56,1000],#2)=0'
+      tags:
+        - tag: projeto
+          value: cafeplanalto
+    - expression: 'avg(/web/system.cpu.util[,idle],2m)<20 and count(/web/system.cpu.util[,idle],2m)>=2'
+      name: 'CP: CPU alta em web'
+      priority: WARNING
+      dependencies:
+        - name: 'CP: Host web indisponivel'
+          expression: 'count(/web/icmpping[172.20.10.20,3,200,56,1000],#2)=2 and max(/web/icmpping[172.20.10.20,3,200,56,1000],#2)=0'
+      tags:
+        - tag: projeto
+          value: cafeplanalto
+    - expression: 'count(/web/web.test.fail[CP Loja],#2)=2 and min(/web/web.test.fail[CP Loja],#2)>0'
+      name: 'CP: Loja - cenario web com falha'
+      priority: HIGH
+      tags:
+        - tag: projeto
+          value: cafeplanalto
+    - expression: 'last(/web/web.test.fail[CP Loja])=0 and (min(/web/web.test.time[CP Loja,Catalogo,resp],#2)>0.5 or min(/web/web.test.time[CP Loja,Pedido,resp],#2)>0.5)'
+      name: 'CP: Loja - cenario web lento'
+      priority: AVERAGE
+      dependencies:
+        - name: 'CP: Loja - cenario web com falha'
+          expression: 'count(/web/web.test.fail[CP Loja],#2)=2 and min(/web/web.test.fail[CP Loja],#2)>0'
+      tags:
+        - tag: projeto
+          value: cafeplanalto
+    - expression: 'avg(/r-filial/icmppingsec[10.0.0.2,5,200,56,1000],1m)>0.15 and last(/r-filial/icmpping[10.0.0.2,3,200,56,1000])=1'
+      name: 'CP: WAN com latencia elevada'
+      priority: WARNING
+      dependencies:
+        - name: 'CP: WAN ou r-filial indisponivel'
+          expression: '(count(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=2 and max(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=0) or last(/r-matriz/cp.wan.oper)<>1'
+      tags:
+        - tag: projeto
+          value: cafeplanalto
+    - expression: 'avg(/r-filial/icmppingloss[10.0.0.2,10,200,56,1000],1m)>=5 and last(/r-filial/icmpping[10.0.0.2,3,200,56,1000])=1'
+      name: 'CP: WAN com perda elevada'
+      priority: WARNING
+      dependencies:
+        - name: 'CP: WAN ou r-filial indisponivel'
+          expression: '(count(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=2 and max(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=0) or last(/r-matriz/cp.wan.oper)<>1'
+      tags:
+        - tag: projeto
+          value: cafeplanalto
+    - expression: '(count(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=2 and max(/r-filial/icmpping[10.0.0.2,3,200,56,1000],#2)=0) or last(/r-matriz/cp.wan.oper)<>1'
+      name: 'CP: WAN ou r-filial indisponivel'
+      priority: DISASTER
+      tags:
+        - tag: projeto
+          value: cafeplanalto
