@@ -225,3 +225,35 @@ e nao fica armazenada no script.
 
 As credenciais SNMP e PostgreSQL deste laboratorio
 sao ficticias e nao devem ser reutilizadas.
+
+## Cenario web e triggers do Zabbix
+
+Provisionar os itens, cenario web e triggers:
+
+    make zabbix-alertas
+
+O cenario CP Loja e executado a cada 20 segundos.
+
+Passo 1: GET /produtos, HTTP 200 e verificacao
+do campo nome na resposta.
+
+Passo 2: POST /pedidos, HTTP 201 e verificacao
+do campo valor_total na resposta.
+
+O cenario utiliza o dominio loja.cafeplanalto.lab
+e cria pedidos sinteticos no banco da loja.
+
+Os triggers personalizados utilizam o prefixo CP.
+
+O monitoramento da WAN combina ICMP para o
+roteador da filial e estado operacional SNMP
+da interface eth1 do roteador da matriz.
+
+Os triggers da LAN Filial e do cliente-carga
+possuem dependencias para evitar cascata de alertas.
+
+O DNS e monitorado pelo item net.dns executado
+no agente do servidor web.
+
+Os scripts de provisionamento solicitam a senha
+administrativa interativamente.
