@@ -36,7 +36,12 @@ nohup su -s /bin/sh zabbix \
     -c "exec $AGENT -c $CONF" \
     </dev/null >/tmp/zabbix-agent2.log 2>&1 &
 
-sleep 2
+for tentativa in $(seq 1 30); do
+    if ss -lnt | grep -Fq "${DATA_IP}:10050"; then
+        break
+    fi
+    sleep 1
+done
 
 if ! ss -lnt | grep -Fq "${DATA_IP}:10050"; then
     cat /tmp/zabbix-agent2.log
