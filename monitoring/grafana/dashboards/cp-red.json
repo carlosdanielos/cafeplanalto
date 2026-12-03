@@ -1,0 +1,229 @@
+{
+  "uid": "cp-red",
+  "title": "02 - RED | Aplicacao",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "America/Bahia",
+  "refresh": "15s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "tags": [
+    "cafeplanalto"
+  ],
+  "panels": [
+    {
+      "title": "Requisicoes por segundo",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by(rota) (rate(http_requests_total{rota=~\"/produtos|/pedidos\"}[1m]))",
+          "legendFormat": "{{rota}}"
+        }
+      ],
+      "options": {},
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Taxa de erros HTTP 5xx (%)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "links": [
+            {
+              "title": "Investigar erros nos logs",
+              "url": "/d/cp-logs/logs?from=${__from}&to=${__to}",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * ((sum(rate(http_requests_total{rota=~\"/produtos|/pedidos\",status=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{rota=~\"/produtos|/pedidos\"}[1m])),0.001))",
+          "legendFormat": ""
+        }
+      ],
+      "options": {},
+      "links": [
+        {
+          "title": "Investigar erros nos logs",
+          "url": "/d/cp-logs/logs?from=${__from}&to=${__to}",
+          "targetBlank": false
+        }
+      ],
+      "id": 2,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Latencia p95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95,sum by(le,rota)(rate(http_request_duration_seconds_bucket{rota=~\"/produtos|/pedidos\"}[1m])))",
+          "legendFormat": "{{rota}}"
+        }
+      ],
+      "options": {},
+      "id": 3,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Latencia p99",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.99,sum by(le,rota)(rate(http_request_duration_seconds_bucket{rota=~\"/produtos|/pedidos\"}[1m])))",
+          "legendFormat": "{{rota}}"
+        }
+      ],
+      "options": {},
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Respostas por status HTTP",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by(status)(rate(http_requests_total{rota=~\"/produtos|/pedidos\"}[1m]))",
+          "legendFormat": "{{status}}"
+        }
+      ],
+      "options": {},
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Sondagens externas HTTP",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "probe_success{job=\"blackbox_http\"}",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "options": {},
+      "id": 6,
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      }
+    }
+  ]
+}

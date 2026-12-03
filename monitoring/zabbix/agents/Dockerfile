@@ -29,3 +29,7 @@ RUN chmod +x /usr/local/bin/start-agent && \
             /docker-entrypoint-initdb.d/02-monitor.sql; \
     fi && \
     rm /tmp/pg-monitor.sql
+
+COPY --from=prom/node-exporter:v1.9.1 /bin/node_exporter /usr/local/bin/node_exporter
+COPY --from=nginx/nginx-prometheus-exporter:1.4.2 /usr/bin/nginx-prometheus-exporter /usr/local/bin/nginx-prometheus-exporter
+COPY --from=prometheuscommunity/postgres-exporter:v0.17.1 /bin/postgres_exporter /usr/local/bin/postgres_exporter

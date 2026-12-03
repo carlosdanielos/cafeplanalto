@@ -1,0 +1,30 @@
+local.file_match "cafeplanalto" {
+  path_targets = [
+    {__path__ = "/logs/api/*-json.log", servico = "api"},
+    {__path__ = "/logs/web/*-json.log", servico = "web"},
+    {__path__ = "/logs/db/*-json.log", servico = "db"},
+    {__path__ = "/logs/dns/*-json.log", servico = "dns"},
+    {__path__ = "/logs/cliente-carga/*-json.log", servico = "cliente-carga"},
+  ]
+}
+
+loki.source.file "cafeplanalto" {
+  targets = local.file_match.cafeplanalto.targets
+  forward_to = [loki.process.docker.receiver]
+}
+
+loki.process "docker" {
+  stage.docker {}
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://172.20.99.23:3100/loki/api/v1/push"
+  }
+}

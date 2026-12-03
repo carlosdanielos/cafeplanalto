@@ -27,3 +27,7 @@ GRANT USAGE ON SCHEMA public TO loja_app;
 GRANT SELECT ON produtos TO loja_app;
 GRANT SELECT, INSERT ON pedidos TO loja_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO loja_app;
+
+CREATE ROLE prom_monitor LOGIN PASSWORD 'lab-prom-only';
+GRANT CONNECT ON DATABASE cafeplanalto TO prom_monitor;
+GRANT pg_monitor TO prom_monitor;

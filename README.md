@@ -398,3 +398,76 @@ horario America/Bahia.
 A correcao do encaminhamento DNS externo foi
 incorporada as imagens cafeplanalto/dns:0.1
 e cafeplanalto/dns:0.2.
+
+## Implantacao completa
+
+Requisitos:
+- Ubuntu Server 24.04 LTS.
+- 4 vCPUs, 8 GB de RAM e disco de 40 GB.
+- Docker, Containerlab, Python 3, curl, jq e Make.
+
+Comando de implantacao e provisionamento:
+
+    make setup
+
+As credenciais sao solicitadas interativamente.
+Os arquivos com segredos permanecem em state/,
+fora do Git.
+
+## Interfaces de monitoramento
+
+- Zabbix: http://127.0.0.1:8081
+- Prometheus: http://127.0.0.1:9090
+- Alertmanager: http://127.0.0.1:9093
+- Grafana: http://127.0.0.1:3000
+
+## Observabilidade
+
+O Prometheus coleta metricas da API, Node Exporter,
+PostgreSQL Exporter, Nginx Exporter, cAdvisor e
+Blackbox Exporter na filial.
+
+O Alertmanager envia notificacoes pelo Telegram.
+O Alloy encaminha os logs dos servicos para o Loki.
+
+O Grafana possui cinco dashboards provisionados:
+- USE: infraestrutura.
+- RED: aplicacao.
+- Negocio: pedidos e faturamento.
+- SLO e Error Budget.
+- Logs e investigacao.
+
+## Objetivos de nivel de servico
+
+Janela de avaliacao: 7 dias.
+
+- Disponibilidade HTTP: 99,5%.
+- Requisicoes atendidas em ate 300 ms: 95%.
+
+Os alertas historicos de SLO podem permanecer ativos
+apos a recuperacao das falhas.
+
+## Ensaios de falhas
+
+| Falha | Injecao | Recuperacao |
+|---|---|---|
+| Queda WAN | make wan-down | make wan-up |
+| Rota removida | make rota-down | make rota-up |
+| Degradacao WAN | make wan-degradar | make wan-normal |
+| PostgreSQL | make db-down | make db-up |
+| API lenta | make caos-latencia | make caos-reset |
+| Erros HTTP | make caos-erros | make caos-reset |
+| DNS | make dns-down | make dns-up |
+
+Os sete cenarios foram ensaiados e aprovados pela dupla.
+
+## Limitacoes
+
+- CPU e memoria do Node Exporter podem refletir
+  recursos compartilhados da VM.
+- Os SLOs utilizam o historico disponivel.
+- O Zabbix depende do DNS para notificacoes externas.
+- Os testes de banco limpo e restauracao integral
+  dos backups ainda nao foram realizados.
+- A indisponibilidade do banco e DNS foi simulada
+  com docker pause nos alvos do Makefile.

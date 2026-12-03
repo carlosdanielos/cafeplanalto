@@ -1,0 +1,32 @@
+groups:
+  - name: cafeplanalto-slo
+    interval: 15s
+    rules:
+      - record: cp:sli_disponibilidade
+        expr: |
+          min(
+            probe_success{job="blackbox_http"}
+            or
+            (0 * up{job="blackbox_http"})
+          )
+
+      - alert: SLODisponibilidadeViolado
+        expr: avg_over_time(cp:sli_disponibilidade[7d]) < 0.995
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "SLO de disponibilidade abaixo de 99,5%"
+
+      - alert: SLOLatenciaViolado
+        expr: |
+          (
+            sum(increase(http_request_duration_seconds_bucket{rota=~"/produtos|/pedidos",le="0.3"}[7d]))
+            /
+            sum(increase(http_request_duration_seconds_count{rota=~"/produtos|/pedidos"}[7d]))
+          ) < 0.95
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "SLO de latencia violado"

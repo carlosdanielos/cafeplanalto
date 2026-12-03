@@ -1,0 +1,83 @@
+{
+  "uid": "cp-logs",
+  "title": "05 - Logs | Investigacao",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "America/Bahia",
+  "refresh": "15s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "tags": [
+    "cafeplanalto"
+  ],
+  "panels": [
+    {
+      "title": "Erros da API",
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{servico=\"api\"} | json | nivel=\"ERROR\"",
+          "legendFormat": ""
+        }
+      ],
+      "options": {},
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 9
+      }
+    },
+    {
+      "title": "Logs dos servicos",
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{servico=~\"api|web|db|dns|cliente-carga\"}",
+          "legendFormat": ""
+        }
+      ],
+      "options": {},
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 9
+      }
+    }
+  ]
+}

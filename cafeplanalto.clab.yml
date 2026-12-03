@@ -174,7 +174,70 @@ topology:
         - ip route add 172.20.0.0/16 via 172.20.99.1
         - ip route add 10.0.0.0/30 via 172.20.99.1
 
+    prometheus:
+      image: cafeplanalto/monitor:0.1
+      env:
+        DATA_IP: "172.20.99.20"
+      cmd: prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=7d --storage.tsdb.retention.size=4GB
+      ports:
+        - "127.0.0.1:9090:9090"
+      binds:
+        - ./monitoring/prometheus:/etc/prometheus:ro
+        - ./state/prometheus:/prometheus
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.20/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    alertmanager:
+      image: cafeplanalto/monitor:0.1
+      env:
+        DATA_IP: "172.20.99.21"
+      cmd: alertmanager --config.file=/etc/alertmanager-secret/alertmanager.yml --storage.path=/alertmanager --cluster.listen-address=
+      ports:
+        - "127.0.0.1:9093:9093"
+      binds:
+        - ./state/alertmanager-secret:/etc/alertmanager-secret:ro
+        - ./state/alertmanager:/alertmanager
+      dns:
+        servers:
+          - 1.1.1.1
+          - 8.8.8.8
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.21/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    sonda:
+      image: cafeplanalto/monitor:0.1
+      env:
+        DATA_IP: "172.20.20.30"
+      cmd: blackbox_exporter --config.file=/etc/blackbox/blackbox.yml --web.listen-address=172.20.20.30:9115
+      binds:
+        - ./monitoring/blackbox:/etc/blackbox:ro
+      dns:
+        servers:
+          - 172.20.10.10
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.20.30/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.20.1
+        - ip route add 10.0.0.0/30 via 172.20.20.1
+
     grafana:
+      image: cafeplanalto/grafana:0.1
+      env:
+        DATA_IP: "172.20.99.22"
+        GF_USERS_ALLOW_SIGN_UP: "false"
+        GF_ANALYTICS_REPORTING_ENABLED: "false"
+      ports:
+        - "127.0.0.1:3000:3000"
+      binds:
+        - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+        - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+        - ./state/grafana:/var/lib/grafana
       dns:
         servers:
           - 172.20.10.10
@@ -183,6 +246,20 @@ topology:
       exec:
         - ip link set eth1 up
         - ip addr add 172.20.99.22/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    loki:
+      image: cafeplanalto/loki:0.1
+      env:
+        DATA_IP: "172.20.99.23"
+      cmd: loki -config.file=/etc/loki/loki.yml
+      binds:
+        - ./monitoring/loki:/etc/loki:ro
+        - ./state/loki:/loki
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.23/24 dev eth1
         - ip route add 172.20.0.0/16 via 172.20.99.1
         - ip route add 10.0.0.0/30 via 172.20.99.1
 
@@ -220,3 +297,9 @@ topology:
     # LAN Filial
     - endpoints: ["r-filial:eth2", "sw-filial:fil-rf"]
     - endpoints: ["cliente-carga:eth1", "sw-filial:fil-cli"]
+
+    # Monitoramento Prometheus
+    - endpoints: ["prometheus:eth1", "sw-gerencia:ger-prom"]
+    - endpoints: ["alertmanager:eth1", "sw-gerencia:ger-alert"]
+    - endpoints: ["sonda:eth1", "sw-filial:fil-sonda"]
+    - endpoints: ["loki:eth1", "sw-gerencia:ger-loki"]

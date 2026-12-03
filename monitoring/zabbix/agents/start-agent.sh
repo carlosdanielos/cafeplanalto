@@ -44,3 +44,29 @@ if ! ss -lnt | grep -Fq "${DATA_IP}:10050"; then
 fi
 
 echo "Agent 2 iniciado em ${DATA_IP}:10050"
+
+nohup /usr/local/bin/node_exporter \
+    --web.listen-address="${DATA_IP}:9100" \
+    --collector.disable-defaults \
+    --collector.cpu \
+    --collector.meminfo \
+    --collector.filesystem \
+    --collector.diskstats \
+    --collector.loadavg \
+    --collector.netdev \
+    </dev/null >/tmp/node-exporter.log 2>&1 &
+
+case "$HOST" in
+    web)
+        nohup /usr/local/bin/nginx-prometheus-exporter \
+            --web.listen-address="${DATA_IP}:9113" \
+            --nginx.scrape-uri="http://${DATA_IP}/nginx_status" \
+            </dev/null >/tmp/nginx-exporter.log 2>&1 &
+        ;;
+    db)
+        DATA_SOURCE_NAME="postgresql://prom_monitor:lab-prom-only@${DATA_IP}:5432/cafeplanalto?sslmode=disable" \
+        nohup /usr/local/bin/postgres_exporter \
+            --web.listen-address="${DATA_IP}:9187" \
+            </dev/null >/tmp/postgres-exporter.log 2>&1 &
+        ;;
+esac

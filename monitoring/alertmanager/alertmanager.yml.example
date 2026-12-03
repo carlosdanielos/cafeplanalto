@@ -1,0 +1,26 @@
+global:
+  resolve_timeout: 1m
+
+route:
+  receiver: telegram
+  group_by: ['alertname', 'severity']
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1h
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager-secret/telegram.token
+        chat_id: CHAT_ID_PLACEHOLDER
+        send_resolved: true
+        parse_mode: ""
+        message: |
+          PROMETHEUS | Cafe Planalto
+          Estado: {{ .Status }}
+          {{ range .Alerts }}
+          Alerta: {{ .Labels.alertname }}
+          Severidade: {{ .Labels.severity }}
+          {{ .Annotations.summary }}
+          {{ .Annotations.description }}
+          {{ end }}

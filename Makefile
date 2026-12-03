@@ -20,6 +20,9 @@ build:
 >docker build --build-arg BASE=cafeplanalto/web:0.1 -t cafeplanalto/web:0.2 monitoring/zabbix/agents
 >docker build --build-arg BASE=cafeplanalto/api:0.1 -t cafeplanalto/api:0.2 monitoring/zabbix/agents
 >docker build --build-arg BASE=cafeplanalto/db:0.1 --build-arg WITH_PG=1 -t cafeplanalto/db:0.2 monitoring/zabbix/agents
+>docker build -t cafeplanalto/monitor:0.1 monitoring/exporters
+>docker build -t cafeplanalto/grafana:0.1 -f monitoring/grafana/Dockerfile monitoring
+>docker build -t cafeplanalto/loki:0.1 -f monitoring/loki/Dockerfile monitoring
 
 bridges:
 >@for br in $(BRIDGES); do \
@@ -28,10 +31,15 @@ bridges:
 >done
 
 up: build bridges
->mkdir -p state/zabbix-db
+>mkdir -p state/zabbix-db state/prometheus state/alertmanager state/grafana state/loki state/alloy
+>test -s state/alertmanager-secret/alertmanager.yml || bash monitoring/alertmanager/configurar.sh
 >sudo containerlab deploy -t $(TOPOLOGY)
+>$(MAKE) cadvisor-up
+>$(MAKE) alloy-up
 
 down:
+>docker rm -f cafeplanalto-alloy >/dev/null 2>&1 || true
+>docker rm -f cafeplanalto-cadvisor >/dev/null 2>&1 || true
 >sudo containerlab destroy -t $(TOPOLOGY) --cleanup
 >@for br in $(BRIDGES); do \
 >    if ip link show "$$br" >/dev/null 2>&1; then \
@@ -56,13 +64,13 @@ wan-up:
 .PHONY: caos-latencia caos-erros caos-reset
 
 caos-latencia:
->docker exec clab-cafeplanalto-grafana curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":800,"taxa_erro":0}'
+>docker exec clab-cafeplanalto-api curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":800,"taxa_erro":0}'
 
 caos-erros:
->docker exec clab-cafeplanalto-grafana curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":0,"taxa_erro":0.2}'
+>docker exec clab-cafeplanalto-api curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":0,"taxa_erro":0.2}'
 
 caos-reset:
->docker exec clab-cafeplanalto-grafana curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":0,"taxa_erro":0}'
+>docker exec clab-cafeplanalto-api curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":0,"taxa_erro":0}'
 
 .PHONY: zabbix-hosts
 zabbix-hosts:
@@ -110,3 +118,43 @@ zabbix-check:
 >$(MAKE) zabbix-visualizacao-check
 >$(MAKE) zabbix-retencao-check
 >$(MAKE) zabbix-notificacoes-check
+
+.PHONY: cadvisor-up
+cadvisor-up:
+>bash monitoring/exporters/cadvisor.sh
+
+.PHONY: alloy-up
+alloy-up:
+>bash monitoring/alloy/iniciar.sh
+
+.PHONY: rota-down rota-up wan-degradar wan-normal db-down db-up dns-down dns-up
+
+rota-down:
+>docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24 via 10.0.0.2
+
+rota-up:
+>docker exec clab-cafeplanalto-r-matriz ip route replace 172.20.20.0/24 via 10.0.0.2 dev eth1
+
+wan-degradar:
+>docker exec clab-cafeplanalto-r-filial tc qdisc replace dev eth1 root netem delay 300ms loss 5%
+
+wan-normal:
+>docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root
+
+db-down:
+>docker pause clab-cafeplanalto-db
+
+db-up:
+>docker unpause clab-cafeplanalto-db
+
+dns-down:
+>docker pause clab-cafeplanalto-dns
+
+dns-up:
+>docker unpause clab-cafeplanalto-dns
+
+.PHONY: setup
+setup:
+>$(MAKE) up
+>timeout 180 sh -c 'until curl -fsS http://127.0.0.1:8081/api_jsonrpc.php -H "Content-Type: application/json" -d "{\"jsonrpc\":\"2.0\",\"method\":\"apiinfo.version\",\"params\":{},\"id\":1}" | jq -e ".result | type == \"string\"" >/dev/null; do sleep 3; done'
+>$(MAKE) zabbix-provisionar
