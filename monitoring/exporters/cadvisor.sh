@@ -5,6 +5,7 @@ docker rm -f cafeplanalto-cadvisor >/dev/null 2>&1 || true
 
 docker run -d \
     --name cafeplanalto-cadvisor \
+    --health-cmd='wget -q --tries=1 --spider http://172.20.99.20:8080/healthz || exit 1' \
     --network container:clab-cafeplanalto-prometheus \
     --cgroupns=host \
     --privileged \
