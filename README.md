@@ -656,3 +656,24 @@ Os diretórios de estado do Zabbix, Prometheus, Alertmanager, Grafana, Loki e Al
 - O procedimento operacional validado exige a desmontagem com `make down` antes do desligamento da VM e a implantação com `make up` após sua inicialização.
 - O ambiente é acadêmico e não foi projetado como uma infraestrutura de produção com alta disponibilidade.
 
+
+## Recuperacao apos docker stop
+
+As falhas de DNS e PostgreSQL foram validadas
+utilizando docker stop, conforme o enunciado.
+
+Comandos de recuperacao:
+
+    make dns-up
+    make db-up
+
+Para recuperar ambos os servicos:
+
+    make servicos-up
+
+O script de recuperacao restaura os containers,
+enlaces, enderecos IP, rotas e agentes de
+monitoramento sem reconstruir o laboratorio.
+
+A aplicacao pode precisar de alguns segundos
+para restabelecer suas conexoes.

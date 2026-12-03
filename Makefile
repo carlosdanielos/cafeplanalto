@@ -142,19 +142,24 @@ wan-normal:
 >docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root
 
 db-down:
->docker pause clab-cafeplanalto-db
+>docker stop clab-cafeplanalto-db
 
 db-up:
->docker unpause clab-cafeplanalto-db
+>bash scripts/recuperar-servicos.sh db
 
 dns-down:
->docker pause clab-cafeplanalto-dns
+>docker stop clab-cafeplanalto-dns
 
 dns-up:
->docker unpause clab-cafeplanalto-dns
+>bash scripts/recuperar-servicos.sh dns
 
 .PHONY: setup
 setup:
 >$(MAKE) up
 >timeout 180 sh -c 'until curl -fsS http://127.0.0.1:8081/api_jsonrpc.php -H "Content-Type: application/json" -d "{\"jsonrpc\":\"2.0\",\"method\":\"apiinfo.version\",\"params\":{},\"id\":1}" | jq -e ".result | type == \"string\"" >/dev/null; do sleep 3; done'
 >$(MAKE) zabbix-provisionar
+
+.PHONY: servicos-up
+
+servicos-up:
+>bash scripts/recuperar-servicos.sh dns db
