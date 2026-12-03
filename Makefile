@@ -64,12 +64,49 @@ caos-erros:
 caos-reset:
 >docker exec clab-cafeplanalto-grafana curl -sS -f -X POST http://172.20.10.21:8000/admin/caos -H 'Content-Type: application/json' -d '{"latencia_ms":0,"taxa_erro":0}'
 
-.PHONY: zabbix-provisionar
-
-zabbix-provisionar:
+.PHONY: zabbix-hosts
+zabbix-hosts:
 >python3 monitoring/zabbix/provisionamento/hosts.py
 
 .PHONY: zabbix-alertas
 
 zabbix-alertas:
 >python3 monitoring/zabbix/provisionamento/alertas.py
+
+.PHONY: zabbix-visualizacao
+zabbix-visualizacao:
+>python3 monitoring/zabbix/provisionamento/visualizacao.py
+
+.PHONY: zabbix-visualizacao-check
+zabbix-visualizacao-check:
+>python3 monitoring/zabbix/provisionamento/visualizacao.py --verificar
+
+.PHONY: zabbix-retencao
+zabbix-retencao:
+>python3 monitoring/zabbix/provisionamento/retencao.py
+
+.PHONY: zabbix-retencao-check
+zabbix-retencao-check:
+>python3 monitoring/zabbix/provisionamento/retencao.py --verificar
+
+.PHONY: zabbix-notificacoes
+zabbix-notificacoes:
+>python3 monitoring/zabbix/provisionamento/notificacoes.py
+
+.PHONY: zabbix-notificacoes-check
+zabbix-notificacoes-check:
+>python3 monitoring/zabbix/provisionamento/notificacoes.py --verificar
+
+.PHONY: zabbix-provisionar
+zabbix-provisionar:
+>$(MAKE) zabbix-hosts
+>$(MAKE) zabbix-alertas
+>$(MAKE) zabbix-visualizacao
+>$(MAKE) zabbix-retencao
+>$(MAKE) zabbix-notificacoes
+
+.PHONY: zabbix-check
+zabbix-check:
+>$(MAKE) zabbix-visualizacao-check
+>$(MAKE) zabbix-retencao-check
+>$(MAKE) zabbix-notificacoes-check

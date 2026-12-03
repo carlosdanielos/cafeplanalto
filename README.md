@@ -257,3 +257,144 @@ no agente do servidor web.
 
 Os scripts de provisionamento solicitam a senha
 administrativa interativamente.
+
+## Indices SNMP dinamicos
+
+Os indices SNMP das interfaces virtuais podem mudar
+quando o Containerlab recria a infraestrutura.
+
+Para evitar referencias a indices fixos, foram
+implementados tres itens permanentes no r-matriz:
+
+- cp.wan.oper: estado operacional da WAN.
+- cp.wan.rx: taxa de recebimento em bps.
+- cp.wan.tx: taxa de transmissao em bps.
+
+Os itens localizam a interface eth1 pelo nome,
+utilizando indices SNMP dinamicos.
+
+Os itens de trafego utilizam contadores de 64 bits,
+Change per second e multiplicador 8.
+
+A solucao foi validada mediante make down e make up,
+com alteracao do indice SNMP de 70 para 129.
+
+A coleta e o mapa permaneceram funcionando sem
+necessidade de reconfiguracao manual.
+
+A descoberta automatica LLD permanece habilitada.
+
+## Resolucao DNS externa
+
+O CoreDNS continua responsavel pela zona interna
+cafeplanalto.lab, no endereco 172.20.10.10.
+
+As consultas externas sao encaminhadas para os
+servidores DNS 1.1.1.1 e 8.8.8.8.
+
+A maquina virtual utiliza os mesmos resolvedores
+externos, configurados em um arquivo complementar
+do Netplan:
+
+/etc/netplan/99-cafeplanalto-dns.yaml
+
+O DHCP, o endereco IP e o gateway da VM foram
+preservados.
+
+## Comunicacao externa do Zabbix
+
+O parametro ZBX_SOURCEIP foi removido da topologia
+para permitir a selecao automatica do endereco de
+origem conforme a tabela de roteamento.
+
+O parametro ZBX_LISTENIP permanece configurado
+como 172.20.99.10.
+
+As coletas internas utilizam a interface eth1,
+enquanto as notificacoes externas utilizam eth0.
+
+O trafego de monitoramento foi validado com tcpdump
+na interface ger-zsrv.
+
+## Politica de retencao do Zabbix
+
+A limpeza automatica de dados (housekeeping)
+permanece habilitada.
+
+Periodos definidos:
+
+- Historico detalhado: 7 dias.
+- Tendencias: 30 dias.
+- Eventos de triggers: 90 dias.
+
+Os periodos de historico e tendencias sao
+sobrescritos globalmente pelo Zabbix.
+
+## Notificacoes pelo Telegram
+
+O Zabbix utiliza o webhook oficial do Telegram
+para enviar notificacoes de problema e recuperacao.
+
+A acao CP - Alertas Telegram considera:
+
+- Grupo de hosts Cafe Planalto.
+- Eventos com o prefixo CP:.
+- Severidade Warning ou superior.
+
+O destinatario cp-notificacoes possui permissao
+de leitura sobre os hosts monitorados.
+
+As notificacoes foram validadas mediante ensaios
+de falhas de rede e lentidao da aplicacao.
+
+As credenciais reais nao sao armazenadas no Git.
+
+## Provisionamento complementar do Zabbix
+
+Os seguintes comandos permitem reproduzir as
+configuracoes de monitoramento:
+
+- make zabbix-alertas
+- make zabbix-visualizacao
+- make zabbix-retencao
+- make zabbix-notificacoes
+
+Os scripts utilizam a API do Zabbix e solicitam
+as credenciais necessarias durante a execucao.
+
+O mapa e o dashboard sao armazenados em arquivos
+YAML no diretorio monitoring/zabbix/templates/.
+
+A execucao repetida dos scripts foi validada
+sem duplicacao dos objetos existentes.
+
+## Provisionamento unificado do Zabbix
+
+Apos a implantacao da infraestrutura, execute:
+
+make zabbix-provisionar
+
+O comando executa sequencialmente:
+
+1. Cadastro de hosts e templates.
+2. Itens, cenarios web e triggers.
+3. Importacao do mapa e dashboard.
+4. Politica de retencao.
+5. Configuracao das notificacoes Telegram.
+
+Para verificar as configuracoes de visualizacao,
+retencao e notificacoes, execute:
+
+make zabbix-check
+
+Os comandos individuais permanecem disponiveis.
+
+As senhas e credenciais necessarias sao solicitadas
+interativamente durante o provisionamento.
+
+O destinatario das notificacoes utiliza o fuso
+horario America/Bahia.
+
+A correcao do encaminhamento DNS externo foi
+incorporada as imagens cafeplanalto/dns:0.1
+e cafeplanalto/dns:0.2.

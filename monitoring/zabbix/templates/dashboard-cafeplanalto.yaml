@@ -1,0 +1,964 @@
+zabbix_export:
+  version: '8.0'
+  dashboards:
+    - name: 'Cafe Planalto - Infraestrutura'
+      pages:
+        - name: 'Rede e Disponibilidade'
+          widgets:
+            - type: map
+              name: 'Topologia Cafe Planalto'
+              width: '36'
+              height: '8'
+              fields:
+                - type: STRING
+                  name: reference
+                  value: FXLCM
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: MAP
+                  name: sysmapid.0
+                  value:
+                    name: 'Cafe Planalto - Topologia'
+            - type: problems
+              name: 'Problemas ativos'
+              'y': '8'
+              width: '36'
+              height: '6'
+              fields:
+                - type: GROUP
+                  name: groupids.0
+                  value:
+                    name: 'Cafe Planalto'
+                - type: STRING
+                  name: reference
+                  value: YKRMM
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: severities.0
+                  value: '2'
+                - type: INTEGER
+                  name: severities.1
+                  value: '3'
+                - type: INTEGER
+                  name: severities.2
+                  value: '4'
+                - type: INTEGER
+                  name: severities.3
+                  value: '5'
+                - type: INTEGER
+                  name: show
+                  value: '3'
+                - type: INTEGER
+                  name: show_lines
+                  value: '10'
+            - type: item
+              name: 'Estado WAN'
+              x: '36'
+              width: '35'
+              height: '3'
+              fields:
+                - type: STRING
+                  name: bg_color
+                  value: E5E7EB
+                - type: INTEGER
+                  name: decimal_places
+                  value: '0'
+                - type: INTEGER
+                  name: decimal_size
+                  value: '45'
+                - type: ITEM
+                  name: itemid.0
+                  value:
+                    host: r-matriz
+                    key: cp.wan.oper
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: show.0
+                  value: '1'
+                - type: INTEGER
+                  name: show.1
+                  value: '2'
+                - type: INTEGER
+                  name: show.2
+                  value: '3'
+                - type: STRING
+                  name: thresholds.0.color
+                  value: C8E6C9
+                - type: STRING
+                  name: thresholds.0.threshold
+                  value: '1'
+                - type: STRING
+                  name: thresholds.1.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.1.threshold
+                  value: '2'
+                - type: INTEGER
+                  name: time_size
+                  value: '10'
+                - type: INTEGER
+                  name: units_bold
+                  value: '0'
+                - type: INTEGER
+                  name: units_show
+                  value: '0'
+            - type: item
+              name: 'Latencia WAN'
+              x: '36'
+              'y': '3'
+              width: '18'
+              fields:
+                - type: STRING
+                  name: bg_color
+                  value: C8E6C9
+                - type: INTEGER
+                  name: decimal_size
+                  value: '45'
+                - type: STRING
+                  name: description
+                  value: 'Tempo de resposta ICMP'
+                - type: ITEM
+                  name: itemid.0
+                  value:
+                    host: r-filial
+                    key: 'icmppingsec[10.0.0.2,5,200,56,1000]'
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: show.0
+                  value: '1'
+                - type: INTEGER
+                  name: show.1
+                  value: '2'
+                - type: INTEGER
+                  name: show.2
+                  value: '3'
+                - type: STRING
+                  name: thresholds.0.color
+                  value: FFF3CD
+                - type: STRING
+                  name: thresholds.0.threshold
+                  value: '0.15'
+                - type: STRING
+                  name: thresholds.1.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.1.threshold
+                  value: '0.5'
+            - type: svggraph
+              name: 'Trafego WAN - RX e TX'
+              x: '36'
+              'y': '5'
+              width: '36'
+              height: '3'
+              fields:
+                - type: INTEGER
+                  name: axisx
+                  value: '0'
+                - type: STRING
+                  name: ds.0.color
+                  value: 2196F3
+                - type: INTEGER
+                  name: ds.0.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.0.hosts.0
+                  value: r-matriz
+                - type: STRING
+                  name: ds.0.items.0
+                  value: 'CP WAN - Bits received'
+                - type: INTEGER
+                  name: ds.0.width
+                  value: '2'
+                - type: STRING
+                  name: ds.1.color
+                  value: 4CAF50
+                - type: INTEGER
+                  name: ds.1.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.1.hosts.0
+                  value: r-matriz
+                - type: STRING
+                  name: ds.1.items.0
+                  value: 'CP WAN - Bits sent'
+                - type: INTEGER
+                  name: ds.1.width
+                  value: '2'
+                - type: STRING
+                  name: lefty_min
+                  value: '0'
+                - type: STRING
+                  name: reference
+                  value: MXLLH
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: righty
+                  value: '0'
+                - type: INTEGER
+                  name: source
+                  value: '1'
+            - type: svggraph
+              name: 'Histórico de Latência WAN'
+              x: '36'
+              'y': '8'
+              width: '36'
+              height: '3'
+              fields:
+                - type: STRING
+                  name: ds.0.color
+                  value: 9C27B0
+                - type: INTEGER
+                  name: ds.0.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.0.hosts.0
+                  value: r-filial
+                - type: STRING
+                  name: ds.0.items.0
+                  value: 'CP WAN - latencia ICMP'
+                - type: INTEGER
+                  name: ds.0.width
+                  value: '2'
+                - type: STRING
+                  name: lefty_min
+                  value: '0'
+                - type: STRING
+                  name: reference
+                  value: PXBZC
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: righty
+                  value: '0'
+                - type: INTEGER
+                  name: source
+                  value: '1'
+            - type: svggraph
+              name: 'Hitórico de perda de pacotes WAN'
+              x: '36'
+              'y': '11'
+              width: '36'
+              height: '3'
+              fields:
+                - type: STRING
+                  name: ds.0.color
+                  value: FF9800
+                - type: INTEGER
+                  name: ds.0.fill
+                  value: '2'
+                - type: STRING
+                  name: ds.0.hosts.0
+                  value: r-filial
+                - type: STRING
+                  name: ds.0.items.0
+                  value: 'CP WAN - perda ICMP'
+                - type: INTEGER
+                  name: ds.0.width
+                  value: '2'
+                - type: STRING
+                  name: lefty_max
+                  value: '100'
+                - type: STRING
+                  name: lefty_min
+                  value: '0'
+                - type: STRING
+                  name: reference
+                  value: WOVFS
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: righty
+                  value: '0'
+                - type: INTEGER
+                  name: source
+                  value: '1'
+            - type: item
+              name: 'Perda de pacotes WAN'
+              x: '54'
+              'y': '3'
+              width: '17'
+              fields:
+                - type: STRING
+                  name: bg_color
+                  value: C8E6C9
+                - type: INTEGER
+                  name: decimal_size
+                  value: '45'
+                - type: STRING
+                  name: description
+                  value: 'Perda de pacotes ICMP'
+                - type: ITEM
+                  name: itemid.0
+                  value:
+                    host: r-filial
+                    key: 'icmppingloss[10.0.0.2,10,200,56,1000]'
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: show.0
+                  value: '1'
+                - type: INTEGER
+                  name: show.1
+                  value: '2'
+                - type: INTEGER
+                  name: show.2
+                  value: '3'
+                - type: STRING
+                  name: thresholds.0.color
+                  value: FFF3CD
+                - type: STRING
+                  name: thresholds.0.threshold
+                  value: '5'
+                - type: STRING
+                  name: thresholds.1.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.1.threshold
+                  value: '20'
+        - name: 'Servidores e Aplicacao'
+          widgets:
+            - type: item
+              name: 'DNS Interno'
+              width: '18'
+              height: '3'
+              fields:
+                - type: STRING
+                  name: bg_color
+                  value: E5E7EB
+                - type: INTEGER
+                  name: decimal_places
+                  value: '0'
+                - type: INTEGER
+                  name: decimal_size
+                  value: '45'
+                - type: ITEM
+                  name: itemid.0
+                  value:
+                    host: web
+                    key: 'net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1]'
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: show.0
+                  value: '1'
+                - type: INTEGER
+                  name: show.1
+                  value: '2'
+                - type: INTEGER
+                  name: show.2
+                  value: '3'
+                - type: STRING
+                  name: thresholds.0.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.0.threshold
+                  value: '0'
+                - type: STRING
+                  name: thresholds.1.color
+                  value: C8E6C9
+                - type: STRING
+                  name: thresholds.1.threshold
+                  value: '1'
+                - type: INTEGER
+                  name: units_bold
+                  value: '0'
+                - type: INTEGER
+                  name: units_show
+                  value: '0'
+            - type: web
+              name: 'Disponibilidade da loja'
+              'y': '3'
+              width: '72'
+              fields:
+                - type: GROUP
+                  name: groupids.0
+                  value:
+                    name: 'Cafe Planalto'
+                - type: HOST
+                  name: hostids.0
+                  value:
+                    host: web
+                - type: INTEGER
+                  name: maintenance
+                  value: '0'
+                - type: STRING
+                  name: reference
+                  value: EIGZF
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+            - type: item
+              name: 'HTTP - Catalogo'
+              'y': '5'
+              width: '36'
+              height: '3'
+              fields:
+                - type: STRING
+                  name: bg_color
+                  value: E5E7EB
+                - type: INTEGER
+                  name: decimal_places
+                  value: '0'
+                - type: INTEGER
+                  name: decimal_size
+                  value: '45'
+                - type: STRING
+                  name: description
+                  value: 'GET /produtos'
+                - type: ITEM
+                  name: itemid.0
+                  value:
+                    host: web
+                    key: 'web.test.rspcode[CP Loja,Catalogo]'
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: show.0
+                  value: '1'
+                - type: INTEGER
+                  name: show.1
+                  value: '2'
+                - type: INTEGER
+                  name: show.2
+                  value: '3'
+                - type: STRING
+                  name: thresholds.0.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.0.threshold
+                  value: '0'
+                - type: STRING
+                  name: thresholds.1.color
+                  value: C8E6C9
+                - type: STRING
+                  name: thresholds.1.threshold
+                  value: '200'
+                - type: STRING
+                  name: thresholds.2.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.2.threshold
+                  value: '201'
+                - type: INTEGER
+                  name: units_bold
+                  value: '0'
+                - type: INTEGER
+                  name: units_show
+                  value: '0'
+            - type: svggraph
+              name: 'Tempo de resposta da loja'
+              'y': '8'
+              width: '72'
+              height: '4'
+              fields:
+                - type: STRING
+                  name: ds.0.color
+                  value: 2196F3
+                - type: INTEGER
+                  name: ds.0.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.0.hosts.0
+                  value: web
+                - type: STRING
+                  name: ds.0.items.0
+                  value: 'Response time for step "Catalogo" of scenario "CP Loja".'
+                - type: INTEGER
+                  name: ds.0.width
+                  value: '2'
+                - type: STRING
+                  name: ds.1.color
+                  value: 9C27B0
+                - type: INTEGER
+                  name: ds.1.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.1.hosts.0
+                  value: web
+                - type: STRING
+                  name: ds.1.items.0
+                  value: 'Response time for step "Pedido" of scenario "CP Loja".'
+                - type: INTEGER
+                  name: ds.1.width
+                  value: '2'
+                - type: STRING
+                  name: lefty_min
+                  value: '0'
+                - type: STRING
+                  name: reference
+                  value: DBGDH
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: righty
+                  value: '0'
+                - type: INTEGER
+                  name: source
+                  value: '1'
+            - type: svggraph
+              name: 'Utilizacao de CPU dos servidores'
+              'y': '12'
+              width: '36'
+              height: '4'
+              fields:
+                - type: STRING
+                  name: ds.0.color
+                  value: 2196F3
+                - type: INTEGER
+                  name: ds.0.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.0.hosts.0
+                  value: dns
+                - type: STRING
+                  name: ds.0.items.0
+                  value: 'CPU utilization'
+                - type: INTEGER
+                  name: ds.0.width
+                  value: '2'
+                - type: STRING
+                  name: ds.1.color
+                  value: 4CAF50
+                - type: INTEGER
+                  name: ds.1.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.1.hosts.0
+                  value: web
+                - type: STRING
+                  name: ds.1.items.0
+                  value: 'CPU utilization'
+                - type: INTEGER
+                  name: ds.1.width
+                  value: '2'
+                - type: STRING
+                  name: ds.2.color
+                  value: FF9800
+                - type: INTEGER
+                  name: ds.2.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.2.hosts.0
+                  value: api
+                - type: STRING
+                  name: ds.2.items.0
+                  value: 'CPU utilization'
+                - type: INTEGER
+                  name: ds.2.width
+                  value: '2'
+                - type: STRING
+                  name: ds.3.color
+                  value: 9C27B0
+                - type: INTEGER
+                  name: ds.3.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.3.hosts.0
+                  value: db
+                - type: STRING
+                  name: ds.3.items.0
+                  value: 'CPU utilization'
+                - type: INTEGER
+                  name: ds.3.width
+                  value: '2'
+                - type: STRING
+                  name: lefty_max
+                  value: '100'
+                - type: STRING
+                  name: lefty_min
+                  value: '0'
+                - type: STRING
+                  name: reference
+                  value: TRQTM
+                - type: INTEGER
+                  name: rf_rate
+                  value: '30'
+                - type: INTEGER
+                  name: righty
+                  value: '0'
+                - type: INTEGER
+                  name: source
+                  value: '1'
+            - type: svggraph
+              name: 'Conexoes PostgreSQL'
+              'y': '16'
+              width: '36'
+              height: '4'
+              fields:
+                - type: STRING
+                  name: ds.0.color
+                  value: 9C27B0
+                - type: INTEGER
+                  name: ds.0.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.0.hosts.0
+                  value: db
+                - type: STRING
+                  name: ds.0.items.0
+                  value: 'Connections sum: Total'
+                - type: INTEGER
+                  name: ds.0.width
+                  value: '2'
+                - type: STRING
+                  name: lefty_min
+                  value: '0'
+                - type: STRING
+                  name: reference
+                  value: WBVSJ
+                - type: INTEGER
+                  name: rf_rate
+                  value: '30'
+                - type: INTEGER
+                  name: righty
+                  value: '0'
+                - type: INTEGER
+                  name: source
+                  value: '1'
+            - type: item
+              name: Nginx
+              x: '18'
+              width: '18'
+              height: '3'
+              fields:
+                - type: STRING
+                  name: bg_color
+                  value: E5E7EB
+                - type: INTEGER
+                  name: decimal_places
+                  value: '0'
+                - type: INTEGER
+                  name: decimal_size
+                  value: '45'
+                - type: ITEM
+                  name: itemid.0
+                  value:
+                    host: web
+                    key: 'net.tcp.service[tcp,172.20.10.20,80]'
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: show.0
+                  value: '1'
+                - type: INTEGER
+                  name: show.1
+                  value: '2'
+                - type: INTEGER
+                  name: show.2
+                  value: '3'
+                - type: STRING
+                  name: thresholds.0.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.0.threshold
+                  value: '0'
+                - type: STRING
+                  name: thresholds.1.color
+                  value: C8E6C9
+                - type: STRING
+                  name: thresholds.1.threshold
+                  value: '1'
+                - type: INTEGER
+                  name: units_bold
+                  value: '0'
+                - type: INTEGER
+                  name: units_show
+                  value: '0'
+            - type: item
+              name: FastAPI
+              x: '36'
+              width: '18'
+              height: '3'
+              fields:
+                - type: STRING
+                  name: bg_color
+                  value: E5E7EB
+                - type: INTEGER
+                  name: decimal_places
+                  value: '0'
+                - type: INTEGER
+                  name: decimal_size
+                  value: '45'
+                - type: ITEM
+                  name: itemid.0
+                  value:
+                    host: api
+                    key: 'net.tcp.service[tcp,172.20.10.21,8000]'
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: show.0
+                  value: '1'
+                - type: INTEGER
+                  name: show.1
+                  value: '2'
+                - type: INTEGER
+                  name: show.2
+                  value: '3'
+                - type: STRING
+                  name: thresholds.0.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.0.threshold
+                  value: '0'
+                - type: STRING
+                  name: thresholds.1.color
+                  value: C8E6C9
+                - type: STRING
+                  name: thresholds.1.threshold
+                  value: '1'
+                - type: INTEGER
+                  name: units_bold
+                  value: '0'
+                - type: INTEGER
+                  name: units_show
+                  value: '0'
+            - type: item
+              name: 'HTTP - Pedido'
+              x: '36'
+              'y': '5'
+              width: '36'
+              height: '3'
+              fields:
+                - type: STRING
+                  name: bg_color
+                  value: E5E7EB
+                - type: INTEGER
+                  name: decimal_places
+                  value: '0'
+                - type: INTEGER
+                  name: decimal_size
+                  value: '45'
+                - type: STRING
+                  name: description
+                  value: 'POST /pedidos'
+                - type: ITEM
+                  name: itemid.0
+                  value:
+                    host: web
+                    key: 'web.test.rspcode[CP Loja,Pedido]'
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: show.0
+                  value: '1'
+                - type: INTEGER
+                  name: show.1
+                  value: '2'
+                - type: INTEGER
+                  name: show.2
+                  value: '3'
+                - type: STRING
+                  name: thresholds.0.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.0.threshold
+                  value: '0'
+                - type: STRING
+                  name: thresholds.1.color
+                  value: C8E6C9
+                - type: STRING
+                  name: thresholds.1.threshold
+                  value: '201'
+                - type: STRING
+                  name: thresholds.2.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.2.threshold
+                  value: '202'
+                - type: INTEGER
+                  name: units_bold
+                  value: '0'
+                - type: INTEGER
+                  name: units_show
+                  value: '0'
+            - type: svggraph
+              name: 'Utilizacao de memoria dos servidores'
+              x: '36'
+              'y': '12'
+              width: '36'
+              height: '4'
+              fields:
+                - type: STRING
+                  name: ds.0.color
+                  value: 2196F3
+                - type: INTEGER
+                  name: ds.0.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.0.hosts.0
+                  value: dns
+                - type: STRING
+                  name: ds.0.items.0
+                  value: 'Memory utilization'
+                - type: INTEGER
+                  name: ds.0.width
+                  value: '2'
+                - type: STRING
+                  name: ds.1.color
+                  value: 4CAF50
+                - type: INTEGER
+                  name: ds.1.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.1.hosts.0
+                  value: web
+                - type: STRING
+                  name: ds.1.items.0
+                  value: 'Memory utilization'
+                - type: INTEGER
+                  name: ds.1.width
+                  value: '2'
+                - type: STRING
+                  name: ds.2.color
+                  value: FF9800
+                - type: INTEGER
+                  name: ds.2.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.2.hosts.0
+                  value: api
+                - type: STRING
+                  name: ds.2.items.0
+                  value: 'Memory utilization'
+                - type: INTEGER
+                  name: ds.2.width
+                  value: '2'
+                - type: STRING
+                  name: ds.3.color
+                  value: 9C27B0
+                - type: INTEGER
+                  name: ds.3.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.3.hosts.0
+                  value: db
+                - type: STRING
+                  name: ds.3.items.0
+                  value: 'Memory utilization'
+                - type: INTEGER
+                  name: ds.3.width
+                  value: '2'
+                - type: STRING
+                  name: lefty_max
+                  value: '100'
+                - type: STRING
+                  name: lefty_min
+                  value: '0'
+                - type: STRING
+                  name: reference
+                  value: OWPYZ
+                - type: INTEGER
+                  name: rf_rate
+                  value: '30'
+                - type: INTEGER
+                  name: righty
+                  value: '0'
+                - type: INTEGER
+                  name: source
+                  value: '1'
+            - type: svggraph
+              name: 'Requisicoes Nginx'
+              x: '36'
+              'y': '16'
+              width: '36'
+              height: '4'
+              fields:
+                - type: STRING
+                  name: ds.0.color
+                  value: 2196F3
+                - type: INTEGER
+                  name: ds.0.fill
+                  value: '0'
+                - type: STRING
+                  name: ds.0.hosts.0
+                  value: web
+                - type: STRING
+                  name: ds.0.items.0
+                  value: 'Requests per second'
+                - type: INTEGER
+                  name: ds.0.width
+                  value: '2'
+                - type: STRING
+                  name: lefty_min
+                  value: '0'
+                - type: STRING
+                  name: reference
+                  value: OYXHE
+                - type: INTEGER
+                  name: rf_rate
+                  value: '30'
+                - type: INTEGER
+                  name: righty
+                  value: '0'
+                - type: INTEGER
+                  name: source
+                  value: '1'
+            - type: item
+              name: PostgreSQL
+              x: '54'
+              width: '18'
+              height: '3'
+              fields:
+                - type: STRING
+                  name: bg_color
+                  value: E5E7EB
+                - type: INTEGER
+                  name: decimal_places
+                  value: '0'
+                - type: INTEGER
+                  name: decimal_size
+                  value: '45'
+                - type: ITEM
+                  name: itemid.0
+                  value:
+                    host: db
+                    key: 'net.tcp.service[tcp,172.20.10.22,5432]'
+                - type: INTEGER
+                  name: rf_rate
+                  value: '10'
+                - type: INTEGER
+                  name: show.0
+                  value: '1'
+                - type: INTEGER
+                  name: show.1
+                  value: '2'
+                - type: INTEGER
+                  name: show.2
+                  value: '3'
+                - type: STRING
+                  name: thresholds.0.color
+                  value: FFCDD2
+                - type: STRING
+                  name: thresholds.0.threshold
+                  value: '0'
+                - type: STRING
+                  name: thresholds.1.color
+                  value: C8E6C9
+                - type: STRING
+                  name: thresholds.1.threshold
+                  value: '1'
+                - type: INTEGER
+                  name: units_bold
+                  value: '0'
+                - type: INTEGER
+                  name: units_show
+                  value: '0'

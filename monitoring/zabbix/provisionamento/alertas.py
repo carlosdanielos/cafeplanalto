@@ -373,6 +373,86 @@ def monitorar_wan():
 
     return raiz
 
+def monitorar_trafego_wan():
+    host = "r-matriz"
+    hostid = HOSTS[host]["hostid"]
+
+    itens = [
+        (
+            "CP WAN - Bits received",
+            "cp.wan.rx",
+            "1.3.6.1.2.1.31.1.1.1.6",
+        ),
+        (
+            "CP WAN - Bits sent",
+            "cp.wan.tx",
+            "1.3.6.1.2.1.31.1.1.1.10",
+        ),
+    ]
+
+    for nome, key, oid_base in itens:
+
+        existentes = api("item.get", {
+            "hostids": [hostid],
+            "filter": {"key_": [key]},
+            "output": ["itemid", "name"],
+        })
+
+        if existentes:
+            print(f"Item existente: {host} / {key}")
+            continue
+
+        oid_dinamico = (
+            oid_base
+            + '["index",'
+            + '"1.3.6.1.2.1.31.1.1.1.1",'
+            + '"eth1"]'
+        )
+
+        dados = {
+            "hostid": hostid,
+            "interfaceid": interface(host, 2),
+            "name": nome,
+            "key_": key,
+            "type": 20,
+            "value_type": 0,
+            "snmp_oid": oid_dinamico,
+            "delay": "10s",
+            "history": "7d",
+            "trends": "30d",
+            "units": "bps",
+            "status": 0,
+
+            "preprocessing": [
+                {
+                    "type": 10,
+                    "params": "",
+                    "error_handler": 0,
+                    "error_handler_params": "",
+                },
+                {
+                    "type": 1,
+                    "params": "8",
+                    "error_handler": 0,
+                    "error_handler_params": "",
+                },
+            ],
+
+            "tags": [
+                {
+                    "tag": "projeto",
+                    "value": "cafeplanalto",
+                },
+                {
+                    "tag": "componente",
+                    "value": "wan",
+                },
+            ],
+        }
+
+        api("item.create", dados)
+
+        print(f"Item criado: {host} / {key}")
 
 def monitorar_filial(raiz):
     item(
@@ -627,6 +707,8 @@ def main():
         criar_cenario()
 
         raiz = monitorar_wan()
+
+        monitorar_trafego_wan()
 
         monitorar_filial(raiz)
 
